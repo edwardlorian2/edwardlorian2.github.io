@@ -1155,7 +1155,8 @@ html, body {
             </label>
           </div>
           <div class="export-actions">
-            <button id="btnExportFreePng" class="btn btn-free" title="Download Free 32×32 (8-frame) PNG Strip">⬇ Free PNG</button>
+            <span id="demoCapCue" class="dim-pill" title="Free demo exports 32×32 (8f) PNG; Pro unlocks full preview resolution, frames, GIF, WAV &amp; Engine ZIP">Preview: 64×64 (14f) · Free export = 32×32 (8f)</span>
+            <button id="btnExportFreePng" class="btn btn-free" title="Download Free 32×32 (8-frame) PNG Strip">⬇ Free PNG (32×32)</button>
             <button id="btnExportFullPng" class="btn btn-primary" title="Export full-resolution PNG Sprite Sheet">🖼 PNG <span class="pro-tag">PRO</span></button>
             <button id="btnExportGodotTres" class="btn btn-primary" title="1-Click export Godot 4 SpriteFrames (.tres) matched to your PNG Sprite Sheet">🎮 .tres <span class="pro-tag">PRO</span></button>
             <button id="btnExportGif" class="btn btn-primary" title="Export Transparent Animated GIF89a">🎞 GIF <span class="pro-tag">PRO</span></button>
@@ -4905,6 +4906,11 @@ License: CC0 / Commercial Use Allowed — Zero Attribution Required.
     const rows = Math.ceil(state.frameCount / cols);
     $('sheetDimBadge').textContent = `Sheet: ${cols * fw}×${rows * fw} px (${cols}×${rows}${isRpg ? ' RPGM' : ''})`;
     $('resReadout').textContent = `${state.resolution}px • ${state.fps}fps`;
+    const capCue = $('demoCapCue');
+    if (capCue) {
+      capCue.classList.toggle('hidden', IS_PRO);
+      if (!IS_PRO) capCue.textContent = `Preview: ${state.resolution}×${state.resolution} (${state.frameCount}f) · Free export = 32×32 (8f)`;
+    }
   }
 
   function updateGridOverlay() {

@@ -504,9 +504,9 @@ html, body {
         <input id="input-recipe" type="file" accept=".json,application/json" hidden />
         <button id="btn-sfx" class="btn" title="Toggle live procedural Web Audio SFX on Katana Slice &amp; Shatter">🔊 SFX</button>
         <button id="btn-seed" class="btn btn-accent" title="Randomize fracture seed (R)">🎲 <span id="seed-readout">#1011</span></button>
-        <button id="btn-export-sheet" class="btn btn-free" title="Download Horizontal PNG Sprite Sheet">⬇ Sheet</button>
-        <button id="btn-export-gif" class="btn btn-free" title="Download Transparent Animated GIF89a">⬇ GIF</button>
-        <button id="btn-export-wav" class="btn btn-free" title="Download 16-bit 44.1kHz Procedural Break SFX (.wav)">🔊 WAV</button>
+        <button id="btn-export-sheet" class="btn btn-free" title="Download Free <=64px Horizontal PNG Sprite Sheet (3 core modes)">⬇ Free Sheet</button>
+        <button id="btn-export-gif" class="btn btn-primary" title="Export Transparent Animated GIF89a (Pro)">🎞 GIF <span class="pro-tag">PRO</span></button>
+        <button id="btn-export-wav" class="btn btn-primary" title="Export 16-bit 44.1kHz Procedural Break SFX (.wav) (Pro)">🔊 WAV <span class="pro-tag">PRO</span></button>
         <button id="btn-export-allinone" class="btn btn-export-zip" title="Export All-in-One ZIP: Sheet + GIF + RPG Maker + Normals + 3-Stage + Shards + Godot 4 + Unity + GameMaker + 3× WAV SFX">📦 Export ZIP <span class="pro-tag">PRO</span></button>
         <button id="btn-get-pro" class="btn btn-pro" title="25% OFF ($5.99 instead of $7.99)">⭐ Pro $5.99 (-25%)</button>
       </div>
@@ -5433,7 +5433,7 @@ ${shardsArr}
     });
 
     $('btn-export-gif').addEventListener('click', () => {
-      if (!checkFreeModeExport('GIF')) return;
+      if (!IS_PRO) return openProModal('Transparent Animated GIF89a Export is in ShatterKnit 2D Pro (Free demo exports <=64px PNG Sheet & Atlas JSON)');
       const name = window.ShatterExporter.sanitizeName(currentBaseName());
       const f0 = state.result.frames[0];
       const gif = window.ShatterExporter.encodeGif89a(state.result.frames, f0.width, f0.height, state.config.fps);
@@ -5443,7 +5443,7 @@ ${shardsArr}
 
     if ($('btn-export-wav')) {
       $('btn-export-wav').addEventListener('click', () => {
-        if (!checkFreeModeExport('WAV SFX')) return;
+        if (!IS_PRO) return openProModal('16-bit Procedural Break WAV SFX Export is in ShatterKnit 2D Pro (live browser SFX preview stays free)');
         const name = window.ShatterExporter.sanitizeName(currentBaseName());
         window.ShatterExporter.downloadWavSfx(name, state.config);
         playShatterSfx(state.config.mode);
