@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indie 2D Studio - Browser Pixel VFX, 2D Shader &amp; Sprite Shatter Demos (No Login)</title>
+  <meta name="description" content="Try 3 local browser-based procedural 2D game dev tools with zero login: PixelBurst 2D v2.4 (pixel VFX sprite sheets), ShaderKnit 2D v2.4 (Godot 4 2D shaders with Atlas UV-Safe clamp), and ShatterKnit 2D v2.3 (pixel sprite destruction)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://edwardlorian2.github.io/" />
+  <meta property="og:title" content="Indie 2D Studio - Procedural Pixel VFX, 2D Shaders &amp; Sprite Shatter (No Login)" />
+  <meta property="og:description" content="Three local browser tools running deterministic Canvas 2D and WebGL math. No signup, no AI image generators, export PNG sprite sheets and Godot 4 shaders directly." />
+  <meta property="og:image" content="https://edwardlorian2.github.io/preview-og.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://edwardlorian2.github.io/preview-og.png" />
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bar: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --cta: #f59e0b;
+      --cta-hover: #fbbf24;
+      --cta-text: #111827;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      overflow: hidden;
+    }
+    .shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    header.topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 48px;
+      padding: 6px 12px;
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.2px;
+      color: #f9fafb;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+      display: inline-block;
+    }
+    nav.tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #172033;
+      color: #cbd5e1;
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover {
+      border-color: #374151;
+      color: #ffffff;
+      background: #1e293b;
+    }
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+    .tab-ver {
+      font-size: 10.5px;
+      font-weight: 500;
+      opacity: 0.78;
+    }
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .link-subtle {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .link-subtle:hover {
+      color: #f3f4f6;
+      border-color: var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cta);
+      color: var(--cta-text);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transition: background 0.12s ease;
+    }
+    .cta-btn:hover {
+      background: var(--cta-hover);
+    }
+    main.stage {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      background: #090d14;
+    }
+    iframe.studio-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: none;
+      background: #090d14;
+    }
+    iframe.studio-frame.active {
+      display: block;
+    }
+    .hub-toast {
+      position: fixed;
+      bottom: 38px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: #0f172a;
+      color: #e0f2fe;
+      border: 1px solid var(--accent);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 40;
+    }
+    .hub-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    footer.infobar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 12px;
+      background: #0d1320;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    footer.infobar a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+    footer.infobar a:hover {
+      text-decoration: underline;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 860px) {
+      .link-subtle { display: none; }
+      footer.infobar { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Indie 2D Studio</span>
+        </div>
+        <nav class="tabs" aria-label="Studio tools">
+          <button class="tab-btn active" type="button" data-tool="pixelburst" aria-pressed="true">
+            PixelBurst 2D <span class="tab-ver">v2.4 Demo</span>
+          </button>
+          <button class="tab-btn" type="button" data-tool="shaderknit" aria-pressed="false">
+            ShaderKnit 2D <span class="tab-ver">v2.4 Demo</span>
+          </button>
+          <button class="tab-btn" type="button" data-tool="shatterknit" aria-pressed="false">
+            ShatterKnit 2D <span class="tab-ver">v2.3 Demo</span>
+          </button>
+        </nav>
+      </div>
+      <div class="actions">
+        <a class="link-subtle" href="https://github.com/edwardlorian2/godot-2d-boss-juice-lite" target="_blank" rel="noopener">Godot 4 Plugin (MIT)</a>
+        <a class="link-subtle" href="https://edwardlorian.itch.io/free-2d-boss-fx-wav-godot-pack" target="_blank" rel="noopener">Free CC0 Pack</a>
+        <a class="cta-btn" href="https://itch.io/s/234434/winter-sale-2026" target="_blank" rel="noopener">
+          Offline Pro Suite ($9.74 Winter Sale · PayPal/Card)
+        </a>
+      </div>
+    </header>
+
+    <main class="stage">
+      <iframe id="frame-pixelburst" class="studio-frame active" title="PixelBurst 2D v2.4 Free Web Demo" src="pixelburst.html"></iframe>
+      <iframe id="frame-shaderknit" class="studio-frame" title="ShaderKnit 2D v2.4 Free Web Demo" data-src="shaderknit.html"></iframe>
+      <iframe id="frame-shatterknit" class="studio-frame" title="ShatterKnit 2D v2.3 Free Web Demo" data-src="shatterknit.html"></iframe>
+    </main>
+
+    <div id="hubToast" class="hub-toast" role="status" aria-live="polite"></div>
+
+    <footer class="infobar">
+      <div>
+        Runs 100% locally in your browser (zero login, deterministic Canvas 2D &amp; WebGL math, no AI image generators). Note: UI/JS boilerplate is AI-assisted.
+      </div>
+      <div class="footer-links">
+        <a href="https://edwardlorian.itch.io/indie-2d-studio-mega-pack" target="_blank" rel="noopener">Mega Pack v2.4 on itch.io</a>
+        <span>·</span>
+        <a href="https://edwardlorian.itch.io/free-2d-boss-fx-wav-godot-pack" target="_blank" rel="noopener">Free CC0 Starter</a>
+        <span>·</span>
+        <a href="https://github.com/edwardlorian2/godot-2d-boss-juice-lite" target="_blank" rel="noopener">GitHub (MIT)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var buttons = Array.prototype.slice.call(document.querySelectorAll('.tab-btn'));
+      var frames = {
+        pixelburst: document.getElementById('frame-pixelburst'),
+        shaderknit: document.getElementById('frame-shaderknit'),
+        shatterknit: document.getElementById('frame-shatterknit')
+      };
+      var targetMap = {
+        pixel: 'pixelburst',
+        pixelburst: 'pixelburst',
+        shader: 'shaderknit',
+        shaderknit: 'shaderknit',
+        shatter: 'shatterknit',
+        shatterknit: 'shatterknit'
+      };
+      var labels = {
+        pixel: 'PixelBurst 2D',
+        pixelburst: 'PixelBurst 2D',
+        shader: 'ShaderKnit 2D',
+        shaderknit: 'ShaderKnit 2D',
+        shatter: 'ShatterKnit 2D',
+        shatterknit: 'ShatterKnit 2D'
+      };
+      var loaded = { pixelburst: false, shaderknit: false, shatterknit: false };
+      var pendingPayloads = {};
+      var toastEl = document.getElementById('hubToast');
+      var toastTimer = null;
+
+      function showHubToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2800);
+      }
+
+      function postSpriteToFrame(key, payload) {
+        var fr = frames[key];
+        if (!fr || !fr.contentWindow) return;
+        try {
+          fr.contentWindow.postMessage({
+            type: 'INDIE2D_LOAD_SPRITE',
+            from: payload.from || 'hub',
+            dataUrl: payload.dataUrl,
+            name: payload.name || 'shared_sprite.png'
+          }, '*');
+        } catch (_) {}
+      }
+
+      Object.keys(frames).forEach(function (key) {
+        var fr = frames[key];
+        fr.addEventListener('load', function () {
+          if (!fr.getAttribute('src')) return;
+          loaded[key] = true;
+          if (pendingPayloads[key]) {
+            var payload = pendingPayloads[key];
+            delete pendingPayloads[key];
+            setTimeout(function () { postSpriteToFrame(key, payload); }, 80);
+          }
+        });
+      });
+
+      function ensureLoaded(key) {
+        var fr = frames[key];
+        if (!fr) return;
+        if (!fr.getAttribute('src') && fr.getAttribute('data-src')) {
+          fr.setAttribute('src', fr.getAttribute('data-src'));
+        }
+      }
+
+      function activate(tool, updateHash) {
+        if (!frames[tool]) tool = 'pixelburst';
+        buttons.forEach(function (btn) {
+          var isMatch = btn.getAttribute('data-tool') === tool;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+        });
+        Object.keys(frames).forEach(function (key) {
+          var f = frames[key];
+          var isMatch = key === tool;
+          if (isMatch) ensureLoaded(key);
+          f.classList.toggle('active', isMatch);
+        });
+        if (updateHash && window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', '#' + tool);
+        }
+      }
+
+      function deliverSprite(targetKey, payload) {
+        if (!frames[targetKey]) return;
+        activate(targetKey, true);
+        if (loaded[targetKey]) {
+          postSpriteToFrame(targetKey, payload);
+        } else {
+          pendingPayloads[targetKey] = payload;
+          ensureLoaded(targetKey);
+        }
+      }
+
+      // Cross-Studio postMessage Bridge (ShaderKnit -> PixelBurst / ShatterKnit, ShatterKnit -> ShaderKnit)
+      window.addEventListener('message', function (e) {
+        var d = e.data;
+        if (!d || typeof d !== 'object') return;
+        if (d.type === 'INDIE2D_SEND_SPRITE' && d.dataUrl && d.target) {
+          if (d.target === 'all') {
+            ['pixelburst', 'shaderknit', 'shatterknit'].forEach(function (k) {
+              if (loaded[k]) postSpriteToFrame(k, d);
+              else pendingPayloads[k] = d;
+            });
+            showHubToast('Broadcasted sprite to all 3 studios');
+          } else {
+            var mapped = targetMap[d.target];
+            if (mapped) {
+              deliverSprite(mapped, d);
+              var fromLbl = labels[d.from] || 'Studio';
+              var toLbl = labels[mapped] || mapped;
+              showHubToast('Sent sprite: ' + fromLbl + ' -> ' + toLbl);
+            }
+          }
+        }
+      });
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activate(btn.getAttribute('data-tool'), true);
+        });
+      });
+
+      function syncFromHash() {
+        var hash = (window.location.hash || '').replace(/^#/, '').toLowerCase();
+        if (frames[hash]) activate(hash, false);
+      }
+
+      window.addEventListener('hashchange', syncFromHash);
+      syncFromHash();
+    })();
+  </script>
+</body>
+</html>
