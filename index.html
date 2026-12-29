@@ -212,6 +212,104 @@
     .hub-toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    .export-toast {
+      position: fixed;
+      right: 14px;
+      bottom: 42px;
+      width: min(392px, calc(100vw - 28px));
+      background: #111827;
+      color: var(--text);
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.58);
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .export-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .export-toast-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .export-toast-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #34d399;
+      word-break: break-word;
+    }
+    .export-toast-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 5px;
+      width: 22px;
+      height: 22px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .export-toast-close:hover {
+      color: #ffffff;
+      border-color: #4b5563;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .export-toast-copy {
+      color: #d1d5db;
+      margin-bottom: 9px;
+    }
+    .export-toast-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 7px;
+    }
+    .export-toast-ctas a {
+      font-size: 11.5px;
+      padding: 5px 9px;
+    }
+    .export-toast-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .export-toast-meta a {
+      color: #93c5fd;
+      text-decoration: none;
+    }
+    .export-toast-meta a:hover {
+      text-decoration: underline;
+    }
+    .export-toast-mute {
+      appearance: none;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: underline;
+      padding: 0;
+    }
+    .export-toast-mute:hover {
+      color: #e5e7eb;
+    }
     }
     footer.infobar {
       display: flex;
@@ -283,6 +381,27 @@
     </main>
 
     <div id="hubToast" class="hub-toast" role="status" aria-live="polite"></div>
+    <aside id="exportToast" class="export-toast" role="status" aria-live="polite" aria-label="Export saved upgrade option">
+      <div class="export-toast-head">
+        <div id="exportToastTitle" class="export-toast-title">Export saved!</div>
+        <button id="exportToastClose" class="export-toast-close" type="button" aria-label="Close notification">&times;</button>
+      </div>
+      <div id="exportToastCopy" class="export-toast-copy">
+        Want all 3 offline HTML5 Pro studios + 210 PNG sheets, 96 WAVs &amp; 30 Godot 4.3 shaders (367 files)? Winter Sale -25% ($9.74, regular $12.99) until Jan 5, 2027 at 18:00 UTC.
+      </div>
+      <div class="export-toast-ctas">
+        <a class="cta-btn" href="https://edwardlorian.itch.io/indie-2d-studio-mega-pack" target="_blank" rel="noopener">
+          Mega Pack itch.io ($9.74 · PayPal/Card)
+        </a>
+        <a class="cta-alt" href="https://lorialck.gumroad.com/l/indie-2d-fx-bundle/STARTER25" target="_blank" rel="noopener">
+          Gumroad ($9.74 · PayPal/PPP)
+        </a>
+      </div>
+      <div class="export-toast-meta">
+        <span>Or grab <a href="https://lorialck.gumroad.com/l/atlas-uv-safe-outline-godot4" target="_blank" rel="noopener">Free $0+ Godot 4 Outline Shader</a></span>
+        <button id="exportToastMute" class="export-toast-mute" type="button">Hide this session</button>
+      </div>
+    </aside>
 
     <footer class="infobar">
       <div>
@@ -334,6 +453,75 @@
       var pendingPayloads = {};
       var toastEl = document.getElementById('hubToast');
       var toastTimer = null;
+      var exportToastEl = document.getElementById('exportToast');
+      var exportToastTitleEl = document.getElementById('exportToastTitle');
+      var exportToastCopyEl = document.getElementById('exportToastCopy');
+      var exportToastCloseBtn = document.getElementById('exportToastClose');
+      var exportToastMuteBtn = document.getElementById('exportToastMute');
+      var exportToastTimer = null;
+      var exportToastMuted = false;
+
+      try {
+        exportToastMuted = sessionStorage.getItem('indie2d_export_toast_muted') === '1';
+      } catch (_) {}
+
+      var toolProPitch = {
+        pixelburst: 'Need 64px-256px HD exports, animated GIF, 16-bit WAV SFX, and all 3 offline Pro studios (367 files)? Winter Sale -25% ($9.74, regular $12.99) until Jan 5, 2027 at 18:00 UTC.',
+        shaderknit: 'Need multi-layer stackable shaders, 30 Godot 4.3 templates, HD PNG/GIF baking, and all 3 offline Pro studios (367 files)? Winter Sale -25% ($9.74, regular $12.99) until Jan 5, 2027 at 18:00 UTC.',
+        shatterknit: 'Need all 10 fracture modes, 256px HD strips, Normal maps, matched 16-bit WAVs, and all 3 offline Pro studios (367 files)? Winter Sale -25% ($9.74, regular $12.99) until Jan 5, 2027 at 18:00 UTC.'
+      };
+
+      function hideExportToast() {
+        if (!exportToastEl) return;
+        exportToastEl.classList.remove('show');
+        clearTimeout(exportToastTimer);
+      }
+
+      function showExportUpgradeToast(toolKey, filename) {
+        if (!exportToastEl || exportToastMuted) return;
+        var cleanName = String(filename || '').trim();
+        var toolName = labels[toolKey] || 'Indie 2D Studio';
+        if (exportToastTitleEl) {
+          exportToastTitleEl.textContent = cleanName
+            ? ('Exported from ' + toolName + ': ' + cleanName)
+            : ('Exported from ' + toolName + '!');
+        }
+        if (exportToastCopyEl) {
+          exportToastCopyEl.textContent = toolProPitch[toolKey] || toolProPitch.pixelburst;
+        }
+        exportToastEl.classList.add('show');
+        clearTimeout(exportToastTimer);
+        exportToastTimer = setTimeout(hideExportToast, 14000);
+      }
+
+      if (exportToastCloseBtn) {
+        exportToastCloseBtn.addEventListener('click', hideExportToast);
+      }
+      if (exportToastMuteBtn) {
+        exportToastMuteBtn.addEventListener('click', function () {
+          exportToastMuted = true;
+          try { sessionStorage.setItem('indie2d_export_toast_muted', '1'); } catch (_) {}
+          hideExportToast();
+        });
+      }
+
+      function attachExportHook(key, fr) {
+        try {
+          var cw = fr && fr.contentWindow;
+          if (!cw || !cw.HTMLAnchorElement || cw.__indie2dExportHooked) return;
+          cw.__indie2dExportHooked = true;
+          var origClick = cw.HTMLAnchorElement.prototype.click;
+          cw.HTMLAnchorElement.prototype.click = function () {
+            var dlName = '';
+            try { dlName = this.getAttribute('download') || this.download || ''; } catch (_) {}
+            var result = origClick.apply(this, arguments);
+            if (dlName) {
+              setTimeout(function () { showExportUpgradeToast(key, dlName); }, 220);
+            }
+            return result;
+          };
+        } catch (_) {}
+      }
 
       function showHubToast(msg) {
         if (!toastEl) return;
@@ -361,13 +549,20 @@
         fr.addEventListener('load', function () {
           if (!fr.getAttribute('src')) return;
           loaded[key] = true;
+          attachExportHook(key, fr);
           if (pendingPayloads[key]) {
             var payload = pendingPayloads[key];
             delete pendingPayloads[key];
             setTimeout(function () { postSpriteToFrame(key, payload); }, 80);
           }
         });
-      });
+              try {
+          if (fr.getAttribute('src') && fr.contentDocument && fr.contentDocument.readyState === 'complete') {
+            loaded[key] = true;
+            attachExportHook(key, fr);
+          }
+        } catch (_) {}
+});
 
       function ensureLoaded(key) {
         var fr = frames[key];
