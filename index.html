@@ -12,7 +12,11 @@
   <meta property="og:image" content="https://edwardlorian2.github.io/preview-og.png" />
   <meta property="og:image:width" content="1280" />
   <meta property="og:image:height" content="720" />
+  <meta property="og:image:alt" content="Indie 2D Studio browser demos for PixelBurst 2D, ShaderKnit 2D, and ShatterKnit 2D" />
+  <link rel="canonical" href="https://edwardlorian2.github.io/" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Indie 2D Studio - Procedural Pixel VFX, 2D Shaders &amp; Sprite Shatter (No Login)" />
+  <meta name="twitter:description" content="Try 3 deterministic browser 2D game dev tools with zero login and direct PNG/Godot 4 .gdshader export." />
   <meta name="twitter:image" content="https://edwardlorian2.github.io/preview-og.png" />
   <style>
     :root {
@@ -310,7 +314,7 @@
     }
     .export-toast-mute:hover {
       color: #e5e7eb;
-    }  
+    }
     footer.infobar {
       display: flex;
       align-items: center;
@@ -381,6 +385,7 @@
     </main>
 
     <div id="hubToast" class="hub-toast" role="status" aria-live="polite"></div>
+
     <aside id="exportToast" class="export-toast" role="status" aria-live="polite" aria-label="Export saved upgrade option">
       <div class="export-toast-head">
         <div id="exportToastTitle" class="export-toast-title">Export saved!</div>
@@ -556,13 +561,13 @@
             setTimeout(function () { postSpriteToFrame(key, payload); }, 80);
           }
         });
-              try {
+        try {
           if (fr.getAttribute('src') && fr.contentDocument && fr.contentDocument.readyState === 'complete') {
             loaded[key] = true;
             attachExportHook(key, fr);
           }
         } catch (_) {}
-});
+      });
 
       function ensureLoaded(key) {
         var fr = frames[key];
