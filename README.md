@@ -5,7 +5,7 @@ Live interactive demos of three browser-based procedural 2D game dev tools. Ever
 - **PixelBurst 2D v2.4 (Free Demo):** Procedural pixel-art VFX generator (slashes, boss attacks, smoke and dust) with direct 32x32 PNG sprite sheet export.
 - **ShaderKnit 2D v2.4 (Free Demo):** Real-time WebGL 2D sprite shader stacker (outline, hit-flash, Bayer dissolve) with Atlas UV-Safe clamping (`hframes`/`vframes`), single-layer Godot 4 `.gdshader` export, and 1x PNG strip baking (multi-layer shader stacks, Unity URP, GameMaker, and WebGL `.frag` exports are included in the Offline Pro edition).
 - **ShatterKnit 2D v2.3 (Free Demo):** Procedural pixel sprite destruction (Katana slash, Voronoi shatter, Explode) with PNG sprite sheet + Atlas JSON export and Web Audio sound preview.
-- **RPG Maker MV/MZ Battle FX Previewer v1.1 (Free Demo):** Test 8 native `5x192px` pixel battle animation sheets paired with 8 unique retro `.OGG`/`.M4A` sound effects directly in the browser at https://edwardlorian2.github.io/rpgmaker-preview.html.
+- **RPG Maker MV/MZ Battle FX Previewer v1.1 (Free Demo):** Test 8 native `5x192px` pixel battle animation sheets paired with 8 unique retro `.OGG`/`.M4A` sound effects directly in the browser at https://edwardlorian2.github.io/rpgmaker-preview.html
 
 ## Deep Links
 - Live Hub: https://edwardlorian2.github.io/
